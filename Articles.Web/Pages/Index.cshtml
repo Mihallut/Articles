@@ -1,0 +1,13 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Головна";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Статті та Продукти</h1>
+    <p>
+        <a href="/articles" class="btn btn-primary me-2">Всі статті</a>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary">Продукти</a>
+    </p>
+</div>

@@ -1,0 +1,24 @@
+@model ArticleDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<article>
+    <header class="mb-4">
+        <h1>@Model.Title</h1>
+        <div class="text-muted small">
+            @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+            @foreach (var tag in Model.Tags)
+            {
+                <a asp-controller="Articles" asp-action="ByTag" asp-route-tag="@tag.Name" class="badge bg-secondary text-decoration-none me-1">@tag.Name</a>
+            }
+            @if (!Model.IsPublished)
+            {
+                <span class="badge bg-warning text-dark">Не опубліковано</span>
+            }
+        </div>
+    </header>
+    <div class="article-text" style="white-space: pre-wrap;">@Model.Text</div>
+    <hr />
+    <a asp-controller="Articles" asp-action="Index" class="btn btn-outline-secondary">← Назад до списку</a>
+</article>

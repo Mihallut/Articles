@@ -1,0 +1,71 @@
+@model Articles.Web.Services.ArticlesResult
+@{
+    ViewData["Title"] = ViewData["Tag"] != null ? $"Статті за тегом: {ViewData["Tag"]}" 
+        : ViewData["SearchQuery"] != null && !string.IsNullOrEmpty(ViewData["SearchQuery"]?.ToString()) 
+            ? $"Результати пошуку: {ViewData["SearchQuery"]}" 
+            : "Всі статті";
+}
+
+<h1 class="mb-4">@ViewData["Title"]</h1>
+
+@if (Model == null)
+{
+    <div class="alert alert-danger">Помилка: дані не завантажено.</div>
+}
+else if (Model.Error != null)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>@Model.Error</strong>
+        <p class="mb-0 mt-2 small">Запустіть обидва проекти: спочатку <code>Articles.Api</code> (порт 5296), потім <code>Articles.Web</code>.</p>
+    </div>
+}
+else if (Model.Articles.Count == 0)
+{
+    <p class="text-muted">Статей не знайдено.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var article in Model.Articles)
+        {
+            <div class="list-group-item list-group-item-action position-relative">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">
+                        <a asp-controller="Articles" asp-action="Details" asp-route-id="@article.Id" class="text-decoration-none text-dark">@article.Title</a>
+                    </h5>
+                    <div>
+                        @{
+                            var currentTag = ViewData["Tag"] as string;
+                            foreach (var tag in (article.Tags ?? []))
+                            {
+                                if (string.Equals(currentTag, tag.Name, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <a href="/articles" class="badge bg-primary text-decoration-none me-1">@tag.Name</a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Articles" asp-action="ByTag" asp-route-tag="@tag.Name" class="badge bg-secondary text-decoration-none me-1">@tag.Name</a>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+                <p class="mb-1 text-muted small">
+                    @article.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                    @if (!article.IsPublished)
+                    {
+                        <span class="badge bg-warning text-dark">Не опубліковано</span>
+                    }
+                </p>
+                <p class="mb-0">
+                    <a asp-controller="Articles" asp-action="Details" asp-route-id="@article.Id" class="text-decoration-none text-dark">
+                        @{
+                            var text = article.Text ?? "";
+                            @(text.Length > 200 ? text[..200] + "..." : text)
+                        }
+                    </a>
+                </p>
+            </div>
+        }
+    </div>
+}
